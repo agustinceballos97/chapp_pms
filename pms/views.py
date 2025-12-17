@@ -241,3 +241,21 @@ class RoomsView(View):
             'rooms':rooms
         }
         return render(request,"rooms.html",context)
+    
+
+class RoomFilterView(View):
+    def get(self, request):
+        filter_value = request.GET.get("filter", "").strip()
+
+        rooms = Room.objects.all()
+
+        if filter_value:
+            rooms = rooms.filter(name__icontains=filter_value)
+
+        rooms = rooms.values("name", "room_type__name", "id")
+
+        context = {
+            "rooms": rooms,
+            "filter_value": filter_value,
+        }
+        return render(request, "rooms.html", context)
